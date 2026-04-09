@@ -135,13 +135,6 @@ function combinarNos(idA, idB) {
         return;
     }
 
-    if (!ehParMinimoCorreto(estado.nosAtivos, idA, idB)) {
-        estado.pontuacao = Math.max(0, estado.pontuacao - 10);
-        atualizarPainelStatus(estado);
-        mostrarErroResultado("Combinacao invalida: escolha os dois menores pesos.");
-        return;
-    }
-
     const noA = estado.nosAtivos.find((no) => no.id === idA);
     const noB = estado.nosAtivos.find((no) => no.id === idB);
 
@@ -175,6 +168,13 @@ function finalizarJogo() {
     const raizOtima = construirArvoreOtima(estado.frequenciasOriginais, idOtimo);
     const custoOtimo = raizOtima ? calcularCustoBits(raizOtima) : 0;
 
+    // Aplicar penalidade se não foi a solução ótima
+    if (custoJogador > custoOtimo) {
+        const excesso = custoJogador - custoOtimo;
+        estado.pontuacao = Math.max(0, estado.pontuacao - excesso);
+    }
+
+    atualizarPainelStatus(estado);
     desenharArvore(raizJogador);
     mostrarCodigos(gerarCodigos(raizJogador));
     mostrarResultado(custoJogador, custoOtimo);
@@ -194,6 +194,7 @@ function calcularMetricas(bitsHuffman, bitsOtimo, texto) {
 }
 
 function renderizarEstado() {
+    // Dicas mostram os dois menores pesos como sugestão
     const idsDestaque = estado.dicasAtivas ? obterIdsMenores(estado.nosAtivos) : new Set();
 
     renderizarNos(estado.nosAtivos, idsDestaque, iniciarArrasteNo);

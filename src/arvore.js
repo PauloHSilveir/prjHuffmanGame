@@ -40,14 +40,26 @@ export function obterDoisMenores(nos) {
 }
 
 export function ehParMinimoCorreto(nos, idA, idB) {
-    const [menorA, menorB] = obterDoisMenores(nos);
-
-    if (!menorA || !menorB) {
+    if (nos.length < 2) {
         return false;
     }
 
-    const idsEsperados = new Set([menorA.id, menorB.id]);
-    return idsEsperados.has(idA) && idsEsperados.has(idB);
+    const noA = nos.find(no => no.id === idA);
+    const noB = nos.find(no => no.id === idB);
+
+    if (!noA || !noB || idA === idB) {
+        return false;
+    }
+
+    // Encontrar o menor e segundo menor peso
+    const ordenados = [...nos].sort(compararNos);
+    const menorPeso = ordenados[0].frequencia;
+    const segundoMenorPeso = ordenados[1].frequencia;
+
+    // Verificar se os pesos dos nós selecionados correspondem ao menor e segundo menor
+    const pesosSelecionados = [noA.frequencia, noB.frequencia].sort((a, b) => a - b);
+
+    return pesosSelecionados[0] === menorPeso && pesosSelecionados[1] === segundoMenorPeso;
 }
 
 export function gerarCodigos(raiz) {
